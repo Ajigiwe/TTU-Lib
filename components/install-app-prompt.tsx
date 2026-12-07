@@ -20,7 +20,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>
 }
 
-const DISMISS_KEY = "ttu_install_prompt_dismissed"
+const DISMISS_KEY = "ttu_install_prompt_dismissed_v2"
 
 function isTauriRuntime(): boolean {
   if (typeof window === "undefined") return false
@@ -64,7 +64,7 @@ export function InstallAppPrompt() {
   useEffect(() => {
     if (typeof window === "undefined") return
     if (isTauriRuntime() || isStandaloneMode()) return
-    if (localStorage.getItem(DISMISS_KEY) === "true") return
+    if (sessionStorage.getItem(DISMISS_KEY) === "true") return
 
     setDismissed(false)
 
@@ -102,7 +102,7 @@ export function InstallAppPrompt() {
     setDeferredPrompt(null)
     setShowIosBanner(false)
     setShowAndroidBanner(false)
-    localStorage.setItem(DISMISS_KEY, "true")
+    sessionStorage.setItem(DISMISS_KEY, "true")
   }
 
   const handleInstallClick = async () => {

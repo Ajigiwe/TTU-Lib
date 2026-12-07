@@ -536,6 +536,11 @@ export function ProtectedRoute({
             <p className="mt-4 text-center text-xs text-muted-foreground">
               Built by Emmanuel Ajigiwe Atio
             </p>
+            <p className="mt-2 text-center text-xs">
+              <Link href="/download" className="text-primary underline underline-offset-2">
+                Install Web App or Android APK
+              </Link>
+            </p>
           </CardContent>
         </Card>
       </div>
