@@ -16,7 +16,6 @@ import {
 } from "lucide-react"
 import { useAuth } from "@/components/auth-provider"
 import { Barcode } from "@/components/barcode"
-import { LcClassificationGuide } from "@/components/lc-classification-guide"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -194,7 +193,6 @@ export function StudentPortal() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <LcClassificationGuide />
             <Button
               variant="outline"
               size="icon"

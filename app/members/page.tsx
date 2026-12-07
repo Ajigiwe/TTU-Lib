@@ -20,10 +20,10 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Users, Plus, Search, Edit, Trash2, ArrowLeft, Calendar, Phone, Printer, UploadCloud, BookOpen, Filter, ChevronDown } from "lucide-react"
+import { Users, Plus, Search, Edit, Trash2, ArrowLeft, Calendar, Phone, Printer, UploadCloud, BookOpen, Filter, ChevronDown, CheckCircle2, UserCheck } from "lucide-react"
 import { db } from "@/lib/database"
 import { isFirebaseConfigured } from "@/lib/firebase-config"
-import { pushRecord } from "@/lib/firebase-sync"
+import { deleteRemoteRecord, pushRecord } from "@/lib/firebase-sync"
 import { getMembershipExpiry, getProgrammeForIndexNumber } from "@/lib/utils/library-utils"
 import type { Member } from "@/lib/types"
 import Link from "next/link"
@@ -349,6 +349,9 @@ function MembersPageContent() {
 
     if (confirm("Are you sure you want to delete this member?")) {
       db.deleteMember(memberId)
+      if (isFirebaseConfigured()) {
+        void deleteRemoteRecord("members", memberId)
+      }
       loadMembers()
     }
   }
@@ -409,6 +412,7 @@ function MembersPageContent() {
   const totalExpired = useMemo(() => members.filter((m) => new Date(m.expiryDate) < new Date()).length, [members])
   const totalMale = useMemo(() => members.filter((m) => (m.gender || "Unspecified") === "Male").length, [members])
   const totalFemale = useMemo(() => members.filter((m) => (m.gender || "Unspecified") === "Female").length, [members])
+  const pendingMembers = useMemo(() => members.filter((m) => !m.isActive), [members])
 
   const activeVisibleMembers = useMemo(
     () => filteredMembers.filter((m) => m.isActive && !isExpired(m.expiryDate)),
@@ -710,6 +714,78 @@ function MembersPageContent() {
             )}
           </CardContent>
         </Card>
+
+        {/* Pending Student Approvals */}
+        {pendingMembers.length > 0 && (
+          <Card className="mb-6 border-yellow-400 bg-yellow-50/40">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                    <UserCheck className="h-5 w-5 text-primary" />
+                    Pending Student Approvals ({pendingMembers.length})
+                  </CardTitle>
+                  <CardDescription>
+                    Review self-registered students and approve them to enable borrowing.
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-2.5">
+              {pendingMembers.map((member) => (
+                <div
+                  key={member.id}
+                  className="bg-card border rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-semibold text-sm">
+                        {member.firstName} {member.lastName}
+                      </p>
+                      <Badge variant="secondary" className="font-mono text-xs">
+                        {member.membershipId}
+                      </Badge>
+                      {member.studentIndexNumber && (
+                        <Badge variant="outline" className="font-mono text-xs">
+                          {member.studentIndexNumber}
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {[
+                        member.programme,
+                        member.currentYear ? `Year ${member.currentYear}` : "",
+                        member.yearStarted ? `Started ${member.yearStarted}` : "",
+                        member.phone ? `Contact: ${member.phone}` : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      size="sm"
+                      onClick={() => toggleMemberStatus(member.id)}
+                      className="flex-1 sm:flex-initial"
+                    >
+                      <CheckCircle2 className="h-4 w-4 mr-1.5" />
+                      Approve
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDeleteMember(member.id)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4 mr-1" />
+                      Reject
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Members Table */}
         <Card>
