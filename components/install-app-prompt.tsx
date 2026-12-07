@@ -41,9 +41,9 @@ function isIosDevice(): boolean {
   return /iPad|iPhone|iPod/.test(ua) || (ua.includes("Mac") && "ontouchend" in document)
 }
 
-function isAndroidDevice(): boolean {
+function isAndroidOrTouchWeb(): boolean {
   if (typeof window === "undefined") return false
-  return /Android/i.test(window.navigator.userAgent)
+  return /Android/i.test(window.navigator.userAgent) || window.navigator.maxTouchPoints > 0
 }
 
 /**
@@ -68,13 +68,13 @@ export function InstallAppPrompt() {
 
     setDismissed(false)
 
-    if (isAndroidDevice()) {
-      setShowAndroidBanner(true)
+    if (isIosDevice()) {
+      setShowIosBanner(true)
       return
     }
 
-    if (isIosDevice()) {
-      setShowIosBanner(true)
+    if (isAndroidOrTouchWeb()) {
+      setShowAndroidBanner(true)
       return
     }
 
