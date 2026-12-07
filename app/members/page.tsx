@@ -412,7 +412,13 @@ function MembersPageContent() {
   const totalExpired = useMemo(() => members.filter((m) => new Date(m.expiryDate) < new Date()).length, [members])
   const totalMale = useMemo(() => members.filter((m) => (m.gender || "Unspecified") === "Male").length, [members])
   const totalFemale = useMemo(() => members.filter((m) => (m.gender || "Unspecified") === "Female").length, [members])
-  const pendingMembers = useMemo(() => members.filter((m) => !m.isActive), [members])
+  const pendingMembers = useMemo(
+    () =>
+      members.filter(
+        (m) => !m.isActive && (m.registrationSource === "self" || (!m.registrationSource && !!m.studentIndexNumber)),
+      ),
+    [members],
+  )
 
   const activeVisibleMembers = useMemo(
     () => filteredMembers.filter((m) => m.isActive && !isExpired(m.expiryDate)),

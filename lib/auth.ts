@@ -508,6 +508,7 @@ class AuthManager {
       programme: programme || undefined,
       yearStarted: input.yearStarted,
       currentYear: input.currentYear,
+      registrationSource: "self",
       joinDate,
       expiryDate,
       isActive: autoApprove,

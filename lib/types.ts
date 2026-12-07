@@ -50,6 +50,7 @@ export interface Member {
   programme?: string
   yearStarted?: number
   currentYear?: number
+  registrationSource?: "self" | "staff"
   joinDate: string
   expiryDate: string
   isActive: boolean
