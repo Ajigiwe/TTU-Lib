@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Download, Share, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -39,14 +41,23 @@ function isIosDevice(): boolean {
   return /iPad|iPhone|iPod/.test(ua) || (ua.includes("Mac") && "ontouchend" in document)
 }
 
+function isAndroidDevice(): boolean {
+  if (typeof window === "undefined") return false
+  return /Android/i.test(window.navigator.userAgent)
+}
+
 /**
- * Floating "Install this app" popup for web/PWA users (Chrome/Edge via
- * beforeinstallprompt, and iOS Safari via Share -> Add to Home Screen guide).
- * Hidden inside Tauri native desktop/Android shells and installed PWAs.
+ * Floating "Install this app" popup for web users:
+ * - Android web: opens /download to choose between PWA or Android APK.
+ * - iOS Safari: opens Share -> Add to Home Screen guide.
+ * - Desktop web: triggers browser beforeinstallprompt.
+ * Hidden inside Tauri native shells, installed PWAs, and on /download.
  */
 export function InstallAppPrompt() {
+  const pathname = usePathname()
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [showIosBanner, setShowIosBanner] = useState(false)
+  const [showAndroidBanner, setShowAndroidBanner] = useState(false)
   const [showIosGuide, setShowIosGuide] = useState(false)
   const [dismissed, setDismissed] = useState(true)
 
@@ -56,6 +67,11 @@ export function InstallAppPrompt() {
     if (localStorage.getItem(DISMISS_KEY) === "true") return
 
     setDismissed(false)
+
+    if (isAndroidDevice()) {
+      setShowAndroidBanner(true)
+      return
+    }
 
     if (isIosDevice()) {
       setShowIosBanner(true)
@@ -85,6 +101,7 @@ export function InstallAppPrompt() {
     setDismissed(true)
     setDeferredPrompt(null)
     setShowIosBanner(false)
+    setShowAndroidBanner(false)
     localStorage.setItem(DISMISS_KEY, "true")
   }
 
@@ -104,7 +121,7 @@ export function InstallAppPrompt() {
     }
   }
 
-  if (dismissed || (!deferredPrompt && !showIosBanner)) {
+  if (pathname === "/download" || dismissed || (!deferredPrompt && !showIosBanner && !showAndroidBanner)) {
     return null
   }
 
@@ -122,15 +139,24 @@ export function InstallAppPrompt() {
             />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold text-foreground truncate">TTU Library</p>
-              <Button
-                type="button"
-                size="sm"
-                onClick={handleInstallClick}
-                className="mt-1 h-7 text-xs px-2.5 w-full"
-              >
-                <Download className="h-3.5 w-3.5 mr-1.5" />
-                Install this app
-              </Button>
+              {showAndroidBanner ? (
+                <Link href="/download" className="block">
+                  <Button type="button" size="sm" className="mt-1 h-7 text-xs px-2.5 w-full">
+                    <Download className="h-3.5 w-3.5 mr-1.5" />
+                    Install App (PWA / APK)
+                  </Button>
+                </Link>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleInstallClick}
+                  className="mt-1 h-7 text-xs px-2.5 w-full"
+                >
+                  <Download className="h-3.5 w-3.5 mr-1.5" />
+                  Install this app
+                </Button>
+              )}
             </div>
             <Button
               type="button"
