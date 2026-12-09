@@ -21,6 +21,7 @@ export interface User {
   staffId: string
   memberId?: string
   membershipId?: string
+  programme?: string
   gender: "Male" | "Female" | "Other" | "Unspecified"
   createdDate: string
   lastLogin?: string

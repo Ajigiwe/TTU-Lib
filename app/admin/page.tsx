@@ -23,6 +23,7 @@ import { Settings, Users, Plus, Edit, Trash2, ArrowLeft, Shield, UserCheck, Book
 import { db } from "@/lib/database"
 import { idbWriteArray } from "@/lib/idb"
 import { authManager } from "@/lib/auth"
+import { ProgrammeInput } from "@/components/programme-input"
 import type { User } from "@/lib/auth"
 import { useAuth } from "@/components/auth-provider"
 import { ProtectedRoute } from "@/components/protected-route"
@@ -51,6 +52,7 @@ function AdminPanelContent() {
     gender: "Unspecified" as "Male" | "Female" | "Other" | "Unspecified",
     isActive: true,
     staffId: "",
+    programme: "",
   })
 
   useEffect(() => {
@@ -73,6 +75,7 @@ function AdminPanelContent() {
       gender: "Unspecified",
       isActive: true,
       staffId: "",
+      programme: "",
     })
   }
 
@@ -157,7 +160,12 @@ function AdminPanelContent() {
         isActive: formData.isActive,
         gender: formData.gender,
         staffId: formData.staffId,
-        ...(formData.role === "student" ? { membershipId: formData.staffId.trim() } : {}),
+        ...(formData.role === "student"
+          ? {
+              membershipId: formData.staffId.trim(),
+              ...(formData.programme.trim() ? { programme: formData.programme.trim() } : {}),
+            }
+          : {}),
       } as any)
       loadUsers()
       setIsAddDialogOpen(false)
@@ -189,6 +197,7 @@ function AdminPanelContent() {
         role: formData.role,
         isActive: formData.isActive,
         gender: formData.gender,
+        ...(formData.role === "student" ? { programme: formData.programme.trim() } : {}),
       } as any)
       loadUsers()
       setIsEditDialogOpen(false)
@@ -256,6 +265,7 @@ function AdminPanelContent() {
       isActive: user.isActive,
       gender: ((user as any).gender as any) || "Unspecified",
       staffId: (user as any).staffId || "",
+      programme: (user as any).programme || "",
     })
     setIsEditDialogOpen(true)
   }
@@ -406,6 +416,18 @@ function AdminPanelContent() {
                         </Select>
                       </div>
                     </div>
+
+                    {formData.role === "student" && (
+                      <div className="space-y-2">
+                        <Label htmlFor="add-programme">Programme</Label>
+                        <ProgrammeInput
+                          id="add-programme"
+                          value={formData.programme}
+                          onChange={(value) => setFormData({ ...formData, programme: value })}
+                          placeholder="Type to search TTU programme..."
+                        />
+                      </div>
+                    )}
 
                     <div className="flex justify-end gap-2">
                       <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
@@ -634,6 +656,18 @@ function AdminPanelContent() {
                   </Select>
                 </div>
               </div>
+
+              {formData.role === "student" && (
+                <div className="space-y-2">
+                  <Label htmlFor="edit-programme">Programme</Label>
+                  <ProgrammeInput
+                    id="edit-programme"
+                    value={formData.programme}
+                    onChange={(value) => setFormData({ ...formData, programme: value })}
+                    placeholder="Type to search TTU programme..."
+                  />
+                </div>
+              )}
 
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
