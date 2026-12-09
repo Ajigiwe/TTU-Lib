@@ -31,6 +31,7 @@ import Image from "next/image"
 import { ProtectedRoute } from "@/components/protected-route"
 import { StaffNavDrawer } from "@/components/staff-nav-drawer"
 import { MemberCardDialog } from "@/components/member-card-dialog"
+import { ProgrammeInput } from "@/components/programme-input"
 
 function MembersPageContent() {
   const [members, setMembers] = useState<Member[]>([])
@@ -520,11 +521,10 @@ function MembersPageContent() {
 
                   <div className="space-y-2">
                     <Label htmlFor="programme">Programme</Label>
-                    <Input
+                    <ProgrammeInput
                       id="programme"
                       value={formData.programme}
-                      onChange={(e) => setFormData({ ...formData, programme: e.target.value })}
-                      placeholder="e.g. BTECH Computer Science, HND Accountancy, Diploma IT"
+                      onChange={(val) => setFormData({ ...formData, programme: val })}
                     />
                   </div>
 
@@ -1093,11 +1093,10 @@ function MembersPageContent() {
 
             <div className="space-y-2">
               <Label htmlFor="edit-programme">Programme</Label>
-              <Input
+              <ProgrammeInput
                 id="edit-programme"
                 value={formData.programme}
-                onChange={(e) => setFormData({ ...formData, programme: e.target.value })}
-                placeholder="e.g. BTECH Computer Science, HND Accountancy, Diploma IT"
+                onChange={(val) => setFormData({ ...formData, programme: val })}
               />
             </div>
 

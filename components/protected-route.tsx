@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getProgrammeForIndexNumber } from "@/lib/utils/library-utils"
+import { ProgrammeInput } from "@/components/programme-input"
 import { Lock, Home, Eye, EyeOff } from "lucide-react"
 import { SchoolLogoLoader } from "./school-logo-loader"
 import Link from "next/link"
@@ -411,11 +412,10 @@ export function ProtectedRoute({
 
                     <div className="space-y-1.5">
                       <Label htmlFor="reg-programme">Programme</Label>
-                      <Input
+                      <ProgrammeInput
                         id="reg-programme"
                         value={registerForm.programme}
-                        onChange={(e) => setRegisterForm({ ...registerForm, programme: e.target.value })}
-                        placeholder="e.g. BTECH ICT, HND Accountancy"
+                        onChange={(val) => setRegisterForm({ ...registerForm, programme: val })}
                         required
                       />
                     </div>
