@@ -16,7 +16,6 @@ import {
   QrCode,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   UserCheck,
   Users,
 } from "lucide-react"
@@ -117,10 +116,6 @@ export function LandingPage() {
         <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-blue-700 via-amber-400 to-blue-700" />
         <div className="container mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
           <div className="space-y-6">
-            <Badge className="bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-50">
-              <Sparkles className="mr-1.5 h-3.5 w-3.5 text-amber-500" />
-              Takoradi Technical University Digital Library
-            </Badge>
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl leading-tight">
               Your Smart Gateway to the{" "}
               <span className="text-blue-700">{libraryName}</span>
