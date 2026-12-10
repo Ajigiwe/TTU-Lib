@@ -6,9 +6,9 @@ import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartToo
 import { ProtectedRoute } from "@/components/protected-route"
 import { StaffNavDrawer } from "@/components/staff-nav-drawer"
 import { db, transactionService, visitorService } from "@/lib/database"
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts"
+import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, BookOpen } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { jsPDF } from "jspdf"
 import autoTable from "jspdf-autotable"
@@ -665,7 +665,7 @@ function KPIPageContent() {
     <div className="min-h-screen bg-background overflow-x-hidden">
       <header className="border-b bg-card sticky top-0 z-30 safe-header-top">
         <div className="container mx-auto px-4 py-3 lg:py-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <StaffNavDrawer />
               <div className="hidden md:flex items-center gap-3 shrink-0">
@@ -683,55 +683,61 @@ function KPIPageContent() {
                 </Button>
               </Link>
               <div className="min-w-0">
-                <h1 className="text-lg sm:text-xl font-bold text-foreground truncate">KPI Dashboard</h1>
-                <p className="text-xs sm:text-sm text-muted-foreground truncate">Monthly view</p>
+                <h1 className="text-base sm:text-xl font-bold text-foreground truncate">KPI Dashboard</h1>
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">{monthLabel}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <input
-                type="month"
-                className="border rounded px-3 py-2 bg-background text-foreground"
-                value={normalizedSelected}
-                onChange={(e) => setSelectedMonth(e.target.value)}
-                aria-label="Select month"
-              />
-              <Button
-                variant="outline"
-                className="border-green-600 text-green-700 hover:bg-green-50"
-                onClick={exportSummaryCSV}
-              >
-                Export Summary (CSV)
-              </Button>
-              <Button
-                variant="default"
-                className="bg-green-600 hover:bg-green-700 text-white"
-                onClick={exportNewMembersNamesCSV}
-              >
-                Export New Patrons (CSV)
-              </Button>
-              <Button
-                variant="default"
-                className="bg-green-600 hover:bg-green-700 text-white"
-                onClick={exportCompiledReportCSV}
-              >
-                Export Compiled Report (CSV)
-              </Button>
-              <Button
-                variant="default"
-                className="bg-green-600 hover:bg-green-700 text-white"
-                onClick={exportCompiledReportPDF}
-              >
-                Export Compiled Report (PDF)
-              </Button>
-            </div>
+            <input
+              type="month"
+              className="border rounded-md px-2.5 py-1.5 text-xs sm:text-sm bg-background text-foreground shrink-0 max-w-[145px] sm:max-w-none"
+              value={normalizedSelected}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              aria-label="Select month"
+            />
           </div>
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-6 grid grid-cols-1 gap-6">
-        {/* KPI Cards Row 1 */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
-          <Card className="py-3 gap-1 sm:py-6 sm:gap-6">
+      <div className="container mx-auto px-4 py-4 sm:py-6 grid grid-cols-1 gap-4 sm:gap-6">
+        {/* Export Actions Toolbar */}
+        <div className="grid grid-cols-2 lg:flex lg:flex-wrap gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-green-600 text-green-700 hover:bg-green-50 text-xs sm:text-sm h-9 px-2.5 sm:px-3 truncate"
+            onClick={exportSummaryCSV}
+          >
+            Summary (CSV)
+          </Button>
+          <Button
+            variant="default"
+            size="sm"
+            className="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm h-9 px-2.5 sm:px-3 truncate"
+            onClick={exportNewMembersNamesCSV}
+          >
+            New Patrons (CSV)
+          </Button>
+          <Button
+            variant="default"
+            size="sm"
+            className="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm h-9 px-2.5 sm:px-3 truncate"
+            onClick={exportCompiledReportCSV}
+          >
+            Compiled (CSV)
+          </Button>
+          <Button
+            variant="default"
+            size="sm"
+            className="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm h-9 px-2.5 sm:px-3 truncate"
+            onClick={exportCompiledReportPDF}
+          >
+            Compiled (PDF)
+          </Button>
+        </div>
+
+        {/* KPI Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
+          <Card className="py-3 gap-1 sm:py-6 sm:gap-6 min-w-0">
             <CardHeader className="px-3 sm:px-6 pb-1 sm:pb-2">
               <CardTitle className="text-xs sm:text-base">Registrations</CardTitle>
               <CardDescription className="text-[11px] sm:text-xs">New members in {monthLabel}</CardDescription>
@@ -740,38 +746,34 @@ function KPIPageContent() {
               <div className="text-2xl sm:text-4xl font-bold">{registrations}</div>
             </CardContent>
           </Card>
-          <Card className="py-3 gap-1 sm:py-6 sm:gap-6">
+          <Card className="py-3 gap-1 sm:py-6 sm:gap-6 min-w-0">
             <CardHeader className="px-3 sm:px-6 pb-1 sm:pb-2">
               <CardTitle className="text-xs sm:text-base">Books Borrowed</CardTitle>
-              <CardDescription className="text-[11px] sm:text-xs">Borrow transactions in {monthLabel}</CardDescription>
+              <CardDescription className="text-[11px] sm:text-xs">Borrows in {monthLabel}</CardDescription>
             </CardHeader>
             <CardContent className="px-3 sm:px-6">
               <div className="text-2xl sm:text-4xl font-bold">{booksBorrowed}</div>
             </CardContent>
           </Card>
-          <Card className="py-3 gap-1 sm:py-6 sm:gap-6">
+          <Card className="py-3 gap-1 sm:py-6 sm:gap-6 min-w-0">
             <CardHeader className="px-3 sm:px-6 pb-1 sm:pb-2">
-              <CardTitle className="text-xs sm:text-base">Patronships Renewed</CardTitle>
-              <CardDescription className="text-[11px] sm:text-xs">Renewal actions in {monthLabel}</CardDescription>
+              <CardTitle className="text-xs sm:text-base">Renewals</CardTitle>
+              <CardDescription className="text-[11px] sm:text-xs">Renewals in {monthLabel}</CardDescription>
             </CardHeader>
             <CardContent className="px-3 sm:px-6">
               <div className="text-2xl sm:text-4xl font-bold">{renewals}</div>
             </CardContent>
           </Card>
-        </div>
-
-        {/* KPI Cards Row 2 */}
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
-          <Card className="py-3 gap-1 sm:py-6 sm:gap-6">
+          <Card className="py-3 gap-1 sm:py-6 sm:gap-6 min-w-0">
             <CardHeader className="px-3 sm:px-6 pb-1 sm:pb-2">
-              <CardTitle className="text-xs sm:text-base">New Books Added</CardTitle>
-              <CardDescription className="text-[11px] sm:text-xs">Marked as "New" in {monthLabel}</CardDescription>
+              <CardTitle className="text-xs sm:text-base">New Books</CardTitle>
+              <CardDescription className="text-[11px] sm:text-xs">Added in {monthLabel}</CardDescription>
             </CardHeader>
             <CardContent className="px-3 sm:px-6">
               <div className="text-2xl sm:text-4xl font-bold">{newBooks}</div>
             </CardContent>
           </Card>
-          <Card className="py-3 gap-1 sm:py-6 sm:gap-6">
+          <Card className="py-3 gap-1 sm:py-6 sm:gap-6 col-span-2 sm:col-span-1 min-w-0">
             <CardHeader className="px-3 sm:px-6 pb-1 sm:pb-2">
               <CardTitle className="text-xs sm:text-base">Visitors</CardTitle>
               <CardDescription className="text-[11px] sm:text-xs">Total visitors in {monthLabel}</CardDescription>
@@ -783,14 +785,14 @@ function KPIPageContent() {
         </div>
 
         {/* Monthly Trends Bar Chart */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between gap-3 flex-wrap">
+        <Card className="min-w-0 overflow-hidden">
+          <CardHeader className="px-4 sm:px-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <CardTitle>Monthly Trends (Last 12 months)</CardTitle>
+                <CardTitle className="text-base sm:text-lg">Monthly Trends (Last 12 months)</CardTitle>
                 <CardDescription>Registrations, Renewals, Borrows, and Visitors</CardDescription>
               </div>
-              <div className="min-w-[200px]">
+              <div className="w-full sm:w-[200px]">
                 <Select value={barMetric} onValueChange={(v) => setBarMetric(v as any)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select metric" />
@@ -805,43 +807,41 @@ function KPIPageContent() {
               </div>
             </div>
           </CardHeader>
-          <CardContent>
-            <ChartContainer config={{} as any} className="h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                {barMetric !== 'visitors' ? (
-                  <BarChart data={monthlySeries}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-                    <XAxis dataKey="label" tick={{ fill: 'currentColor' }} />
-                    <YAxis tick={{ fill: 'currentColor' }} allowDecimals={false} />
-                    {/* Single series controlled by dropdown; green theme */}
-                    <Bar dataKey={barMetric as any} name={barMetric.charAt(0).toUpperCase() + barMetric.slice(1)} fill={barMetric === 'renewals' ? '#2E7D32' : '#43A047'} />
-                  </BarChart>
-                ) : (
-                  <BarChart data={monthlySeries}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-                    <XAxis dataKey="label" tick={{ fill: 'currentColor' }} />
-                    <YAxis tick={{ fill: 'currentColor' }} allowDecimals={false} />
-                    {/* Stacked gender breakdown for visitors (green shades) */}
-                    <Bar dataKey="visitorsMale" stackId="vis" name="Male" fill="#2E7D32" />
-                    <Bar dataKey="visitorsFemale" stackId="vis" name="Female" fill="#43A047" />
-                    <Bar dataKey="visitorsOther" stackId="vis" name="Other" fill="#66BB6A" />
-                    <Bar dataKey="visitorsUnspecified" stackId="vis" name="Unspecified" fill="#A5D6A7" />
-                  </BarChart>
-                )}
-              </ResponsiveContainer>
+          <CardContent className="px-2 sm:px-6">
+            <ChartContainer config={{} as any} className="w-full aspect-auto h-64 sm:h-80">
+              {barMetric !== 'visitors' ? (
+                <BarChart data={monthlySeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
+                  <XAxis dataKey="label" tick={{ fill: 'currentColor', fontSize: 11 }} />
+                  <YAxis tick={{ fill: 'currentColor', fontSize: 11 }} allowDecimals={false} />
+                  {/* Single series controlled by dropdown; green theme */}
+                  <Bar dataKey={barMetric as any} name={barMetric.charAt(0).toUpperCase() + barMetric.slice(1)} fill={barMetric === 'renewals' ? '#2E7D32' : '#43A047'} />
+                </BarChart>
+              ) : (
+                <BarChart data={monthlySeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
+                  <XAxis dataKey="label" tick={{ fill: 'currentColor', fontSize: 11 }} />
+                  <YAxis tick={{ fill: 'currentColor', fontSize: 11 }} allowDecimals={false} />
+                  {/* Stacked gender breakdown for visitors (green shades) */}
+                  <Bar dataKey="visitorsMale" stackId="vis" name="Male" fill="#2E7D32" />
+                  <Bar dataKey="visitorsFemale" stackId="vis" name="Female" fill="#43A047" />
+                  <Bar dataKey="visitorsOther" stackId="vis" name="Other" fill="#66BB6A" />
+                  <Bar dataKey="visitorsUnspecified" stackId="vis" name="Unspecified" fill="#A5D6A7" />
+                </BarChart>
+              )}
             </ChartContainer>
           </CardContent>
         </Card>
 
         {/* Gender distribution pie for selected month */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between gap-3 flex-wrap">
+        <Card className="min-w-0 overflow-hidden">
+          <CardHeader className="px-4 sm:px-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <CardTitle>Gender Distribution — {monthLabel}</CardTitle>
+                <CardTitle className="text-base sm:text-lg">Gender Distribution — {monthLabel}</CardTitle>
                 <CardDescription>By selected activity</CardDescription>
               </div>
-              <div className="min-w-[200px]">
+              <div className="w-full sm:w-[200px]">
                 <Select value={pieMetric} onValueChange={(v) => setPieMetric(v as any)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select metric" />
@@ -856,10 +856,10 @@ function KPIPageContent() {
               </div>
             </div>
           </CardHeader>
-          <CardContent>
-            <ChartContainer config={{} as any} className="h-72">
+          <CardContent className="px-2 sm:px-6">
+            <ChartContainer config={{} as any} className="w-full aspect-auto h-64 sm:h-72">
               <PieChart>
-                <Pie data={genderPieData} dataKey="value" nameKey="name" outerRadius={100} label>
+                <Pie data={genderPieData} dataKey="value" nameKey="name" outerRadius="72%">
                   {genderPieData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.fill as string} />
                   ))}
