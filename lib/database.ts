@@ -707,23 +707,48 @@ class LocalDatabase {
 
     // Initialize default settings if not present
     if (!this.getSettings()) {
-      this.updateSettings({
-        libraryName: "TTU Library",
-        libraryAddress: "Takoradi Technical University",
-        libraryLogo: "/icon.jpeg",
-        website: "",
-        email: "",
-        currencySymbol: "$",
-        loanPeriodDays: 14,
-        borrowIntervalDays: 7,
-        finePerDay: 0.5,
-        maxBooksPerMember: 2,
-        membershipValidityDays: 90,
-        bagWallSlots: 30,
-        autoCheckoutEnabled: false,
-        autoCheckoutTime: "22:00",
-        autoApproveStudents: false,
-      })
+      this.updateSettings(this.getDefaultSettings())
+    }
+  }
+
+  getDefaultSettings(): Settings {
+    return {
+      libraryName: "TTU Library",
+      libraryAddress: "Takoradi Technical University, Main Campus, Effiakuma, Takoradi",
+      libraryLogo: "/icon.jpeg",
+      website: "https://ttu.edu.gh",
+      email: "library@ttu.edu.gh",
+      contactPhone: "",
+      openingHours: [
+        { day: "Monday – Friday", hours: "8:00 AM – 10:00 PM" },
+        { day: "Saturday", hours: "9:00 AM – 5:00 PM" },
+        { day: "Sunday & Public Holidays", hours: "Closed" },
+      ],
+      rulesAndRegulations: [
+        "Present your valid TTU Student ID or Digital Library Membership Card at the desk upon entry.",
+        "Maintain strict silence in all reading halls and study zones.",
+        "Keep mobile phones on silent mode; voice calls are not permitted inside reading areas.",
+        "Bags, umbrellas, and parcels must be checked in at the Bag Deposit Desk before entering.",
+        "Food, drinks, and smoking are strictly prohibited inside the library.",
+        "Handle all library books and equipment with care and return borrowed items on or before the due date.",
+      ],
+      socials: {
+        facebook: "",
+        instagram: "",
+        x: "",
+        youtube: "",
+        whatsapp: "",
+      },
+      currencySymbol: "$",
+      loanPeriodDays: 14,
+      borrowIntervalDays: 7,
+      finePerDay: 0.5,
+      maxBooksPerMember: 2,
+      membershipValidityDays: 90,
+      bagWallSlots: 30,
+      autoCheckoutEnabled: false,
+      autoCheckoutTime: "22:00",
+      autoApproveStudents: false,
     }
   }
 
@@ -736,6 +761,17 @@ class LocalDatabase {
       // Records saved before the borrowing interval existed, or restored from an older
       // backup, get the 7-day default so the lending rule always reads a number.
       if (s && typeof s.borrowIntervalDays !== "number") s.borrowIntervalDays = 7
+      if (s) {
+        const defaults = this.getDefaultSettings()
+        if (typeof s.contactPhone !== "string") s.contactPhone = defaults.contactPhone
+        if (!Array.isArray(s.openingHours)) s.openingHours = defaults.openingHours
+        if (!Array.isArray(s.rulesAndRegulations)) s.rulesAndRegulations = defaults.rulesAndRegulations
+        if (!s.socials || typeof s.socials !== "object") {
+          s.socials = defaults.socials
+        } else {
+          s.socials = { ...defaults.socials!, ...s.socials }
+        }
+      }
       // One-time migration: fix old defaults (My Library, old logo, new fields)
       const migrated = localStorage.getItem(this.getStorageKey("_migrated_v6"))
       if (!migrated && s) {
@@ -784,23 +820,7 @@ class LocalDatabase {
   }
 
   updateSettings(updates: Partial<Settings>): Settings {
-    const current = this.getSettings() || {
-      libraryName: "TTU Library",
-      libraryAddress: "Takoradi Technical University",
-      libraryLogo: "/icon.jpeg",
-      website: "",
-      email: "",
-      currencySymbol: "$",
-      loanPeriodDays: 14,
-      borrowIntervalDays: 7,
-      finePerDay: 0.5,
-      maxBooksPerMember: 2,
-      membershipValidityDays: 90,
-      bagWallSlots: 30,
-      autoCheckoutEnabled: false,
-      autoCheckoutTime: "22:00",
-      autoApproveStudents: false,
-    }
+    const current = this.getSettings() || this.getDefaultSettings()
     const updated = {
       ...current,
       ...updates,
@@ -981,5 +1001,6 @@ export const bagDepositService = {
 
 export const settingsService = {
   get: () => db.getSettings(),
+  getOrDefault: () => db.getSettings() || db.getDefaultSettings(),
   update: (data: Partial<Settings>) => db.updateSettings(data),
 }

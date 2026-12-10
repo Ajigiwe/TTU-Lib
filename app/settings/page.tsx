@@ -7,13 +7,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Settings, Save, Building, BookOpen, AlertCircle, Image as ImageIcon, Trash2, ArrowLeft } from "lucide-react"
+import { Settings, Save, Building, BookOpen, AlertCircle, Image as ImageIcon, Trash2, ArrowLeft, Plus, Clock, ShieldCheck, Phone, Share2 } from "lucide-react"
 import { settingsService, db } from "@/lib/database"
 import { isFirebaseConfigured } from "@/lib/firebase-config"
 import { pushSettings } from "@/lib/firebase-sync"
 import type { Settings as SettingsType } from "@/lib/types"
 import { useSyncRefresh } from "@/hooks/use-sync-refresh"
 import { ProtectedRoute } from "@/components/protected-route"
+import { useAuth } from "@/components/auth-provider"
 import { StaffPageHeader } from "@/components/staff-page-header"
 import Link from "next/link"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -21,6 +22,7 @@ import Image from "next/image"
 import { Switch } from "@/components/ui/switch"
 
 function SettingsPageContent() {
+    const { isAdmin } = useAuth()
     const [settings, setSettings] = useState<SettingsType | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
@@ -117,9 +119,10 @@ function SettingsPageContent() {
 
                 <form onSubmit={handleSave}>
                     <Tabs defaultValue="general" className="w-full">
-                        <TabsList className="grid w-full grid-cols-2 mb-6">
+                        <TabsList className={`grid w-full mb-6 ${isAdmin ? "grid-cols-3" : "grid-cols-2"}`}>
                             <TabsTrigger value="general">General Information</TabsTrigger>
                             <TabsTrigger value="policies">Lending Policies</TabsTrigger>
+                            {isAdmin && <TabsTrigger value="landing">Landing Page</TabsTrigger>}
                         </TabsList>
 
                         <TabsContent value="general">
@@ -387,6 +390,300 @@ function SettingsPageContent() {
                                 </CardContent>
                             </Card>
                         </TabsContent>
+
+                        {isAdmin && (
+                            <TabsContent value="landing" className="space-y-6">
+                                {/* Opening Hours */}
+                                <Card>
+                                    <CardHeader>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div>
+                                                <CardTitle className="flex items-center gap-2 text-base">
+                                                    <Clock className="h-4 w-4 text-primary" />
+                                                    Opening Hours
+                                                </CardTitle>
+                                                <CardDescription>Displayed on the public landing page.</CardDescription>
+                                            </div>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() =>
+                                                    setSettings({
+                                                        ...settings,
+                                                        openingHours: [...(settings.openingHours || []), { day: "", hours: "" }],
+                                                    })
+                                                }
+                                            >
+                                                <Plus className="h-4 w-4 mr-1" /> Add Schedule
+                                            </Button>
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent className="space-y-3">
+                                        {(settings.openingHours || []).map((entry, idx) => (
+                                            <div key={idx} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                                                <Input
+                                                    placeholder="Day(s), e.g. Monday – Friday"
+                                                    value={entry.day}
+                                                    onChange={e => {
+                                                        const next = [...(settings.openingHours || [])]
+                                                        next[idx] = { ...next[idx], day: e.target.value }
+                                                        setSettings({ ...settings, openingHours: next })
+                                                    }}
+                                                />
+                                                <Input
+                                                    placeholder="Hours, e.g. 8:00 AM – 10:00 PM"
+                                                    value={entry.hours}
+                                                    onChange={e => {
+                                                        const next = [...(settings.openingHours || [])]
+                                                        next[idx] = { ...next[idx], hours: e.target.value }
+                                                        setSettings({ ...settings, openingHours: next })
+                                                    }}
+                                                />
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="text-destructive"
+                                                    onClick={() => {
+                                                        const next = (settings.openingHours || []).filter((_, i) => i !== idx)
+                                                        setSettings({ ...settings, openingHours: next })
+                                                    }}
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            </div>
+                                        ))}
+                                        {(settings.openingHours || []).length === 0 && (
+                                            <p className="text-sm text-muted-foreground">No opening hours added yet.</p>
+                                        )}
+                                    </CardContent>
+                                </Card>
+
+                                {/* Rules & Regulations */}
+                                <Card>
+                                    <CardHeader>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div>
+                                                <CardTitle className="flex items-center gap-2 text-base">
+                                                    <ShieldCheck className="h-4 w-4 text-primary" />
+                                                    Rules &amp; Regulations
+                                                </CardTitle>
+                                                <CardDescription>Library rules shown to students and visitors on the landing page.</CardDescription>
+                                            </div>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() =>
+                                                    setSettings({
+                                                        ...settings,
+                                                        rulesAndRegulations: [...(settings.rulesAndRegulations || []), ""],
+                                                    })
+                                                }
+                                            >
+                                                <Plus className="h-4 w-4 mr-1" /> Add Rule
+                                            </Button>
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent className="space-y-3">
+                                        {(settings.rulesAndRegulations || []).map((rule, idx) => (
+                                            <div key={idx} className="flex items-center gap-2">
+                                                <span className="text-xs font-semibold text-muted-foreground w-6 text-right shrink-0">
+                                                    {idx + 1}.
+                                                </span>
+                                                <Input
+                                                    placeholder="Enter library rule or regulation..."
+                                                    value={rule}
+                                                    onChange={e => {
+                                                        const next = [...(settings.rulesAndRegulations || [])]
+                                                        next[idx] = e.target.value
+                                                        setSettings({ ...settings, rulesAndRegulations: next })
+                                                    }}
+                                                />
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="text-destructive shrink-0"
+                                                    onClick={() => {
+                                                        const next = (settings.rulesAndRegulations || []).filter((_, i) => i !== idx)
+                                                        setSettings({ ...settings, rulesAndRegulations: next })
+                                                    }}
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            </div>
+                                        ))}
+                                        {(settings.rulesAndRegulations || []).length === 0 && (
+                                            <p className="text-sm text-muted-foreground">No rules added yet.</p>
+                                        )}
+                                    </CardContent>
+                                </Card>
+
+                                {/* Contacts */}
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle className="flex items-center gap-2 text-base">
+                                            <Phone className="h-4 w-4 text-primary" />
+                                            Contacts &amp; Location
+                                        </CardTitle>
+                                        <CardDescription>Contact details displayed on the landing page and footer.</CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="contactPhone">Phone Number</Label>
+                                            <Input
+                                                id="contactPhone"
+                                                value={settings.contactPhone || ""}
+                                                onChange={e => setSettings({ ...settings, contactPhone: e.target.value })}
+                                                placeholder="+233 ..."
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="landingEmail">Contact Email</Label>
+                                            <Input
+                                                id="landingEmail"
+                                                type="email"
+                                                value={settings.email}
+                                                onChange={e => setSettings({ ...settings, email: e.target.value })}
+                                                placeholder="library@ttu.edu.gh"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="landingAddress">Campus / Location</Label>
+                                            <Input
+                                                id="landingAddress"
+                                                value={settings.libraryAddress}
+                                                onChange={e => setSettings({ ...settings, libraryAddress: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="landingWebsite">Website</Label>
+                                            <Input
+                                                id="landingWebsite"
+                                                value={settings.website}
+                                                onChange={e => setSettings({ ...settings, website: e.target.value })}
+                                                placeholder="https://ttu.edu.gh"
+                                            />
+                                        </div>
+                                    </CardContent>
+                                </Card>
+
+                                {/* Socials */}
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle className="flex items-center gap-2 text-base">
+                                            <Share2 className="h-4 w-4 text-primary" />
+                                            Social Media Links
+                                        </CardTitle>
+                                        <CardDescription>Leave any field blank to hide that social link on the landing page.</CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="socialFacebook">Facebook URL</Label>
+                                            <Input
+                                                id="socialFacebook"
+                                                value={settings.socials?.facebook || ""}
+                                                onChange={e =>
+                                                    setSettings({
+                                                        ...settings,
+                                                        socials: {
+                                                            facebook: e.target.value,
+                                                            instagram: settings.socials?.instagram || "",
+                                                            x: settings.socials?.x || "",
+                                                            youtube: settings.socials?.youtube || "",
+                                                            whatsapp: settings.socials?.whatsapp || "",
+                                                        },
+                                                    })
+                                                }
+                                                placeholder="https://facebook.com/..."
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="socialInstagram">Instagram URL</Label>
+                                            <Input
+                                                id="socialInstagram"
+                                                value={settings.socials?.instagram || ""}
+                                                onChange={e =>
+                                                    setSettings({
+                                                        ...settings,
+                                                        socials: {
+                                                            facebook: settings.socials?.facebook || "",
+                                                            instagram: e.target.value,
+                                                            x: settings.socials?.x || "",
+                                                            youtube: settings.socials?.youtube || "",
+                                                            whatsapp: settings.socials?.whatsapp || "",
+                                                        },
+                                                    })
+                                                }
+                                                placeholder="https://instagram.com/..."
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="socialX">X (Twitter) URL</Label>
+                                            <Input
+                                                id="socialX"
+                                                value={settings.socials?.x || ""}
+                                                onChange={e =>
+                                                    setSettings({
+                                                        ...settings,
+                                                        socials: {
+                                                            facebook: settings.socials?.facebook || "",
+                                                            instagram: settings.socials?.instagram || "",
+                                                            x: e.target.value,
+                                                            youtube: settings.socials?.youtube || "",
+                                                            whatsapp: settings.socials?.whatsapp || "",
+                                                        },
+                                                    })
+                                                }
+                                                placeholder="https://x.com/..."
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="socialYoutube">YouTube URL</Label>
+                                            <Input
+                                                id="socialYoutube"
+                                                value={settings.socials?.youtube || ""}
+                                                onChange={e =>
+                                                    setSettings({
+                                                        ...settings,
+                                                        socials: {
+                                                            facebook: settings.socials?.facebook || "",
+                                                            instagram: settings.socials?.instagram || "",
+                                                            x: settings.socials?.x || "",
+                                                            youtube: e.target.value,
+                                                            whatsapp: settings.socials?.whatsapp || "",
+                                                        },
+                                                    })
+                                                }
+                                                placeholder="https://youtube.com/..."
+                                            />
+                                        </div>
+                                        <div className="space-y-2 md:col-span-2">
+                                            <Label htmlFor="socialWhatsapp">WhatsApp Link or Number</Label>
+                                            <Input
+                                                id="socialWhatsapp"
+                                                value={settings.socials?.whatsapp || ""}
+                                                onChange={e =>
+                                                    setSettings({
+                                                        ...settings,
+                                                        socials: {
+                                                            facebook: settings.socials?.facebook || "",
+                                                            instagram: settings.socials?.instagram || "",
+                                                            x: settings.socials?.x || "",
+                                                            youtube: settings.socials?.youtube || "",
+                                                            whatsapp: e.target.value,
+                                                        },
+                                                    })
+                                                }
+                                                placeholder="https://wa.me/233..."
+                                            />
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </TabsContent>
+                        )}
                     </Tabs>
 
                     <div className="flex justify-end mt-6">

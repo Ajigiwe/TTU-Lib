@@ -22,6 +22,7 @@ interface ProtectedRouteProps {
   requireAdmin?: boolean
   requireSuperAdmin?: boolean
   allowStudent?: boolean
+  defaultAuthMode?: "login" | "activate"
 }
 
 export function ProtectedRoute({
@@ -29,13 +30,14 @@ export function ProtectedRoute({
   requireAdmin = false,
   requireSuperAdmin = false,
   allowStudent = false,
+  defaultAuthMode = "login",
 }: ProtectedRouteProps) {
   const { isAuthenticated, isAdmin, isSuperAdmin, isStudent, login, activateStudent, registerStudent, logout, loading, needsSetup, completeSetup } = useAuth()
   const [loginForm, setLoginForm] = useState({ username: "", password: "" })
   const [loginError, setLoginError] = useState("")
   const [isLoggingIn, setIsLoggingIn] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const [authMode, setAuthMode] = useState<"login" | "activate">("login")
+  const [authMode, setAuthMode] = useState<"login" | "activate">(defaultAuthMode)
   const [studentSubMode, setStudentSubMode] = useState<"register" | "activate">("register")
   const [activateForm, setActivateForm] = useState({ identifier: "", password: "", confirm: "" })
   const [registerForm, setRegisterForm] = useState({

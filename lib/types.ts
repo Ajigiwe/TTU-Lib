@@ -164,12 +164,29 @@ export interface BagDeposit {
   status: "active" | "returned"
 }
 
+export interface OpeningHourEntry {
+  day: string
+  hours: string
+}
+
+export interface LibrarySocials {
+  facebook: string
+  instagram: string
+  x: string
+  youtube: string
+  whatsapp: string
+}
+
 export interface Settings {
   libraryName: string
   libraryAddress: string
   libraryLogo: string // Base64 string
   website: string
   email: string
+  contactPhone?: string
+  openingHours?: OpeningHourEntry[]
+  rulesAndRegulations?: string[]
+  socials?: LibrarySocials
   currencySymbol: string
   loanPeriodDays: number
   borrowIntervalDays: number // days a member must wait between borrows (7 = one book per week)
