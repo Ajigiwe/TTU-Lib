@@ -145,34 +145,87 @@ export function LandingPage() {
 
           {/* Digital Card Visual Preview */}
           <div className="flex justify-center">
-            <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
-              <div className="h-1.5 w-full rounded-full bg-gradient-to-r from-blue-700 via-amber-400 to-blue-700 mb-4" />
-              <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
-                  <Image src={logoSrc} alt={libraryName} fill className="object-contain p-1" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-blue-800">{libraryName}</p>
-                  <p className="text-xs text-slate-500">Digital Library Membership Card</p>
-                </div>
-              </div>
-              <div className="mt-4 space-y-3 text-sm">
-                <div className="border-l-2 border-blue-600 pl-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Student</p>
-                  <p className="font-semibold text-slate-900">Instant Digital ID &amp; QR Check-In</p>
-                </div>
-                <div className="border-l-2 border-amber-400 pl-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Programmes</p>
-                  <p className="font-medium text-slate-700">All 109 Official TTU Programmes Supported</p>
-                </div>
-                <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3 border border-slate-100">
-                  <div className="flex items-center gap-2 text-xs text-slate-600">
-                    <QrCode className="h-5 w-5 text-blue-700" />
-                    <span>QR &amp; Barcode ready offline</span>
+            <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+              {/* Top Accent Bar */}
+              <div className="h-2 w-full bg-gradient-to-r from-blue-700 via-amber-400 to-blue-700" />
+
+              {/* Card Header */}
+              <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-blue-50/80 via-white to-amber-50/70 px-5 py-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                    <Image src={logoSrc} alt={libraryName} fill className="object-contain p-1" />
                   </div>
-                  <Badge variant="secondary" className="bg-emerald-50 text-emerald-700 border-emerald-200">
-                    Active
-                  </Badge>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-blue-800">{libraryName}</p>
+                    <p className="truncate text-xs text-slate-500">Library Membership Card</p>
+                  </div>
+                </div>
+                <Badge variant="secondary" className="shrink-0 bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Active
+                </Badge>
+              </div>
+
+              {/* Card Body */}
+              <div className="space-y-3.5 px-5 py-4 text-sm">
+                <div className="border-l-2 border-blue-600 pl-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Name</p>
+                  <p className="font-bold text-slate-900">Kwame Mensah</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="border-l-2 border-amber-400 pl-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Card ID</p>
+                    <p className="font-bold text-slate-900">001-26</p>
+                    <p className="text-[11px] text-slate-400">BC/ICT/22/001</p>
+                  </div>
+                  <div className="border-l-2 border-blue-600 pl-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Valid Until</p>
+                    <p className="font-semibold text-slate-900">Dec 2029</p>
+                    <p className="text-[11px] text-slate-400">Offline Ready</p>
+                  </div>
+                </div>
+
+                <div className="border-l-2 border-blue-600 pl-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Programme</p>
+                  <p className="font-medium text-slate-800">BTech Information Technology · Year 3</p>
+                </div>
+
+                {/* QR & Barcode Preview */}
+                <div className="mt-2 flex items-center justify-between gap-4 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5">
+                    <svg viewBox="0 0 36 36" className="h-full w-full text-slate-900" fill="currentColor" aria-hidden="true">
+                      <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zM24 2h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zM14 2h4v2h-4V2zm6 0h2v4h-2V2zm-6 4h2v4h-2V6zm4 2h4v2h-4V8zM14 12h4v4h-4v-4zm6 0h2v2h-2v-2zm4 2h4v2h-4v-2zm6 0h4v4h-4v-4zM2 14h4v2H2v-2zm6 0h4v4H8v-4zm6 4h4v2h-4v-2zm6 0h4v4h-4v-4zm6 2h4v2h-4v-2zM14 22h2v4h-2v-4zm4 2h4v2h-4v-2zm6 0h2v4h-2v-4zm4 2h6v2h-6v-2zM14 28h4v6h-4v-6zm6 2h4v4h-4v-4zm6 0h2v4h-2v-4zm4 2h4v2h-4v-2z" />
+                    </svg>
+                  </div>
+                  <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2">
+                    <svg viewBox="0 0 120 28" className="h-7 w-full text-slate-900" fill="currentColor" aria-hidden="true">
+                      <rect x="2" y="0" width="3" height="28" />
+                      <rect x="7" y="0" width="1.5" height="28" />
+                      <rect x="11" y="0" width="4" height="28" />
+                      <rect x="18" y="0" width="2" height="28" />
+                      <rect x="22" y="0" width="1.5" height="28" />
+                      <rect x="26" y="0" width="3.5" height="28" />
+                      <rect x="32" y="0" width="1.5" height="28" />
+                      <rect x="36" y="0" width="2.5" height="28" />
+                      <rect x="41" y="0" width="4" height="28" />
+                      <rect x="47" y="0" width="1.5" height="28" />
+                      <rect x="51" y="0" width="3" height="28" />
+                      <rect x="57" y="0" width="2" height="28" />
+                      <rect x="61" y="0" width="3.5" height="28" />
+                      <rect x="67" y="0" width="1.5" height="28" />
+                      <rect x="71" y="0" width="2.5" height="28" />
+                      <rect x="76" y="0" width="4" height="28" />
+                      <rect x="83" y="0" width="1.5" height="28" />
+                      <rect x="87" y="0" width="3" height="28" />
+                      <rect x="93" y="0" width="2" height="28" />
+                      <rect x="97" y="0" width="1.5" height="28" />
+                      <rect x="101" y="0" width="4" height="28" />
+                      <rect x="108" y="0" width="2" height="28" />
+                      <rect x="112" y="0" width="1.5" height="28" />
+                      <rect x="116" y="0" width="2.5" height="28" />
+                    </svg>
+                    <span className="mt-1 text-[10px] font-mono tracking-widest text-slate-500">001-26</span>
+                  </div>
                 </div>
               </div>
             </div>
