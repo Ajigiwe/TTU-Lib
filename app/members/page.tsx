@@ -24,7 +24,7 @@ import { Users, Plus, Search, Edit, Trash2, ArrowLeft, Calendar, Phone, Printer,
 import { db } from "@/lib/database"
 import { isFirebaseConfigured } from "@/lib/firebase-config"
 import { deleteRemoteRecord, pushRecord } from "@/lib/firebase-sync"
-import { getMembershipExpiry, getProgrammeForIndexNumber } from "@/lib/utils/library-utils"
+import { getMembershipExpiry, getProgrammeForIndexNumber, parseStudentIndexInfo } from "@/lib/utils/library-utils"
 import type { Member } from "@/lib/types"
 import Link from "next/link"
 import Image from "next/image"
@@ -94,20 +94,25 @@ function MembersPageContent() {
     loadMembers()
   }, [])
 
-  // Expiry = join date + programme length from the student index number (PD… Diploma
-  // 2 years, 07… HND 3 years, BC/BT… BTECH 4 years), else the validity from Settings.
+  // Expiry = end of graduation year (yearStarted + programme length: PD… Diploma 2 yrs,
+  // numeric HND 3 yrs, B… BTECH 4 yrs), else joinDate + programme length or Settings validity.
   // Recomputing from the two inputs, rather than in an effect, leaves an existing
   // member's stored expiry untouched when the edit dialog is only opened.
   const updateMembershipTerm = (patch: { joinDate?: string; studentIndexNumber?: string }) =>
     setFormData((prev) => {
       const next = { ...prev, ...patch }
+      const info = patch.studentIndexNumber !== undefined ? parseStudentIndexInfo(patch.studentIndexNumber) : null
       const detected =
         patch.studentIndexNumber !== undefined && !prev.programme.trim()
-          ? getProgrammeForIndexNumber(patch.studentIndexNumber)?.programme || ""
+          ? info?.programme || ""
           : prev.programme
       return {
         ...next,
         programme: detected,
+        yearStarted:
+          prev.yearStarted.trim() || !info?.yearStarted ? prev.yearStarted : String(info.yearStarted),
+        currentYear:
+          prev.currentYear.trim() || !info?.currentYear ? prev.currentYear : String(info.currentYear),
         expiryDate: getMembershipExpiry(next.joinDate, next.studentIndexNumber),
       }
     })

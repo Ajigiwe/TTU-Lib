@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { getProgrammeForIndexNumber } from "@/lib/utils/library-utils"
+import { parseStudentIndexInfo } from "@/lib/utils/library-utils"
 import { ProgrammeInput } from "@/components/programme-input"
 import { Lock, Home, Eye, EyeOff } from "lucide-react"
 import { SchoolLogoLoader } from "./school-logo-loader"
@@ -387,12 +387,23 @@ export function ProtectedRoute({
                           value={registerForm.studentIndexNumber}
                           onChange={(e) => {
                             const val = e.target.value
+                            const info = parseStudentIndexInfo(val)
                             setRegisterForm((prev) => ({
                               ...prev,
                               studentIndexNumber: val,
                               programme: prev.programme.trim()
                                 ? prev.programme
-                                : getProgrammeForIndexNumber(val)?.programme || "",
+                                : info?.programme || "",
+                              yearStarted: prev.yearStarted.trim()
+                                ? prev.yearStarted
+                                : info?.yearStarted
+                                  ? String(info.yearStarted)
+                                  : "",
+                              currentYear: prev.currentYear.trim()
+                                ? prev.currentYear
+                                : info?.currentYear
+                                  ? String(info.currentYear)
+                                  : "",
                             }))
                           }}
                           placeholder="e.g. BC/ICT/22/030"

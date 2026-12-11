@@ -16,20 +16,23 @@ export function calculateFine(dueDate: string, returnDate: string = new Date().t
   return diffDays * (settings?.finePerDay ?? 0.5)
 }
 
-// Membership length comes from the student index number: Diploma (PD…) 2 years,
-// HND (07…) 3 years, BTECH (BC…/BT…) 4 years. Anything else falls back to the
-// validity configured in Settings.
+// Membership length comes from the student index number:
+// - Starts with "B" (e.g. BC/ICT/22/030, BT/...) -> BTECH (4 years)
+// - Starts with "PD" (e.g. PD/IT/24/001) -> Diploma (2 years)
+// - Series of numbers (starts with a digit, e.g. 07/2024/1234 or 0724001) -> HND (3 years)
+// Anything else falls back to the validity configured in Settings.
 export type StudentProgramme = "Diploma" | "HND" | "BTECH"
 
-const PROGRAMME_RULES: { programme: StudentProgramme; years: number; prefixes: string[] }[] = [
-  { programme: "Diploma", years: 2, prefixes: ["PD"] },
-  { programme: "HND", years: 3, prefixes: ["07"] },
-  { programme: "BTECH", years: 4, prefixes: ["BC", "BT"] },
-]
+export interface StudentIndexInfo {
+  programme: StudentProgramme
+  years: number
+  yearStarted?: number
+  graduationYear?: number
+  currentYear?: number
+}
 
 // Index numbers are written with slashes/spaces and in any case (PD/IT/24/001,
-// 07/2024/1234), and spreadsheets can hand us a number, so compare only the
-// leading code after normalising.
+// BC/ICT/22/030, 07/2024/1234), and spreadsheets can hand us a number.
 export function normalizeIndexNumber(indexNumber: string): string {
   return String(indexNumber ?? "")
     .trim()
@@ -37,24 +40,100 @@ export function normalizeIndexNumber(indexNumber: string): string {
     .replace(/^[^A-Z0-9]+/, "")
 }
 
+function parseEntryYearToken(token: string | undefined): number | undefined {
+  if (!token) return undefined
+  const clean = token.trim()
+  if (/^20\d{2}$/.test(clean)) {
+    const yr = Number(clean)
+    return yr >= 2010 && yr <= 2050 ? yr : undefined
+  }
+  if (/^\d{2}$/.test(clean)) {
+    const yy = Number(clean)
+    return yy >= 10 && yy <= 50 ? 2000 + yy : undefined
+  }
+  return undefined
+}
+
+function computeCurrentYear(yearStarted: number | undefined, maxYears: number): number | undefined {
+  if (!yearStarted) return undefined
+  const now = new Date()
+  const academicOffset = now.getMonth() >= 8 ? 1 : 0
+  return Math.min(maxYears, Math.max(1, now.getFullYear() - yearStarted + academicOffset))
+}
+
+export function parseStudentIndexInfo(indexNumber: string): StudentIndexInfo | null {
+  const normalized = normalizeIndexNumber(indexNumber)
+  if (!normalized) return null
+
+  const parts = normalized.split(/[/\s-]+/).filter(Boolean)
+
+  // Diploma: starts with PD, e.g. PD/IT/24/001 (2 years)
+  if (normalized.startsWith("PD")) {
+    const yearStarted = parseEntryYearToken(parts[2])
+    return {
+      programme: "Diploma",
+      years: 2,
+      yearStarted,
+      graduationYear: yearStarted ? yearStarted + 2 : undefined,
+      currentYear: computeCurrentYear(yearStarted, 2),
+    }
+  }
+
+  // BTECH: starts with B (e.g. BC/ICT/22/030, BT/...) (4 years)
+  if (normalized.startsWith("B")) {
+    const yearStarted = parseEntryYearToken(parts[2])
+    return {
+      programme: "BTECH",
+      years: 4,
+      yearStarted,
+      graduationYear: yearStarted ? yearStarted + 4 : undefined,
+      currentYear: computeCurrentYear(yearStarted, 4),
+    }
+  }
+
+  // HND: uses a series of numbers (starts with a digit) (3 years)
+  if (/^\d/.test(normalized)) {
+    let yearStarted = parseEntryYearToken(parts[1])
+    if (!yearStarted && /^\d{6,}$/.test(normalized)) {
+      // Handle unseparated numeric HND IDs like 072024001 or 0724001
+      yearStarted =
+        parseEntryYearToken(normalized.slice(2, 6)) ??
+        parseEntryYearToken(normalized.slice(2, 4))
+    }
+    return {
+      programme: "HND",
+      years: 3,
+      yearStarted,
+      graduationYear: yearStarted ? yearStarted + 3 : undefined,
+      currentYear: computeCurrentYear(yearStarted, 3),
+    }
+  }
+
+  return null
+}
+
 export function getProgrammeForIndexNumber(
   indexNumber: string,
 ): { programme: StudentProgramme; years: number } | null {
-  const normalized = normalizeIndexNumber(indexNumber)
-  const rule = PROGRAMME_RULES.find((r) => r.prefixes.some((prefix) => normalized.startsWith(prefix)))
-  return rule ? { programme: rule.programme, years: rule.years } : null
+  const info = parseStudentIndexInfo(indexNumber)
+  return info ? { programme: info.programme, years: info.years } : null
 }
 
-// Membership expiry = joinDate + programme length from the index number,
-// or + configured validity period (default 90 days) when it is not a student ID.
+// Membership expiry = end of graduation year (yearStarted + programme length)
+// when the index number encodes the entry year (e.g. BC/ICT/22/030 -> 2022 + 4 = 2026-12-31),
+// else joinDate + programme length, else configured validity period (default 90 days).
 export function getMembershipExpiry(joinDate: string, indexNumber?: string): string {
+  const info = parseStudentIndexInfo(indexNumber ?? "")
+  if (info?.graduationYear) {
+    return `${info.graduationYear}-12-31`
+  }
+
   const d = new Date(joinDate)
   if (isNaN(d.getTime())) return ""
 
-  const programme = getProgrammeForIndexNumber(indexNumber ?? "")
-  if (programme) {
+  if (info) {
     const e = new Date(d)
-    e.setFullYear(e.getFullYear() + programme.years)
+    e.setFullYear(e.getFullYear() + info.years)
     return e.toISOString().split("T")[0]
   }
 
