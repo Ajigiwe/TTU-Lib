@@ -2,6 +2,7 @@
 
 import { QRCodeSVG } from "qrcode.react"
 import { Barcode } from "@/components/barcode"
+import { getMembershipExpiry, parseStudentIndexInfo } from "@/lib/utils/library-utils"
 import type { Member, Settings } from "@/lib/types"
 
 interface MemberCardViewProps {
@@ -16,14 +17,18 @@ interface MemberCardViewProps {
 export function MemberCardView({ member, settings }: MemberCardViewProps) {
   const fullName = `${member.firstName} ${member.lastName}`.trim()
   const libraryName = settings?.libraryName || "TTU Library"
+  const indexInfo = parseStudentIndexInfo(member.studentIndexNumber ?? "")
+  const effectiveExpiry = indexInfo?.graduationYear
+    ? getMembershipExpiry(member.joinDate, member.studentIndexNumber)
+    : member.expiryDate
   const qrData = JSON.stringify({
     id: member.membershipId,
     name: fullName,
     type: "patron",
-    expiry: member.expiryDate,
+    expiry: effectiveExpiry,
   })
 
-  const formattedExpiry = new Date(member.expiryDate).toLocaleDateString("en-US", {
+  const formattedExpiry = new Date(effectiveExpiry).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",

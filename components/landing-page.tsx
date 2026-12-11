@@ -191,7 +191,7 @@ export function LandingPage() {
                       </div>
                       <div className="border-l border-blue-100 pl-2">
                         <p className="text-[9px] font-semibold uppercase tracking-wider text-[#1D4ED8]">Valid Until</p>
-                        <p className="mt-0.5 text-xs font-bold text-[#0B2249]">Dec 10, 2030</p>
+                        <p className="mt-0.5 text-xs font-bold text-[#0B2249]">Dec 31, 2028</p>
                       </div>
                     </div>
                     <p className="mt-3 text-[10px] text-slate-500">
