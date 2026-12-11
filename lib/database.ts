@@ -320,34 +320,43 @@ class LocalDatabase {
     return moved
   }
 
-  // Auto-checkout: after the configured close time, end any still-active
-  // visits, return any still-active bag deposits, and return any active
-  // book loans. Idempotent — only reports counts for work it actually did.
+  // Auto-checkout: all active visits automatically end at 10:00 PM (or configured
+  // closing time) on their visit day. When autoCheckoutEnabled is also turned on,
+  // active bag deposits and loans are processed after today's closing time too.
   runAutoCheckout(nowISO?: string): { visitsEnded: number; bagsReturned: number; booksReturned: number } {
     const settings = this.getSettings()
-    if (!settings || !settings.autoCheckoutEnabled) {
-      return { visitsEnded: 0, bagsReturned: 0, booksReturned: 0 }
-    }
-
     const now = nowISO ? new Date(nowISO) : new Date()
-    const [hour, minute] = (settings.autoCheckoutTime || "22:00")
+    const [rawHour, rawMinute] = (settings?.autoCheckoutTime || "22:00")
       .split(":")
       .map((part) => parseInt(part, 10))
-    if (isNaN(hour) || isNaN(minute)) {
-      return { visitsEnded: 0, bagsReturned: 0, booksReturned: 0 }
+    const hour = !isNaN(rawHour) && rawHour >= 0 && rawHour <= 23 ? rawHour : 22
+    const minute = !isNaN(rawMinute) && rawMinute >= 0 && rawMinute <= 59 ? rawMinute : 0
+
+    let visitsEnded = 0
+    const actives = this.getAllActiveVisits()
+    for (const a of actives) {
+      const started = new Date(a.startedAt)
+      if (isNaN(started.getTime())) continue
+      const visitClose = new Date(started)
+      visitClose.setHours(hour, minute, 0, 0)
+      // If a visit started after closing time (e.g. after 10:00 PM), close it at 10:00 PM the next day.
+      if (started.getTime() >= visitClose.getTime()) {
+        visitClose.setDate(visitClose.getDate() + 1)
+      }
+      if (now.getTime() >= visitClose.getTime()) {
+        this.endActiveVisit(a.id, visitClose.toISOString())
+        visitsEnded++
+      }
+    }
+
+    if (!settings || !settings.autoCheckoutEnabled) {
+      return { visitsEnded, bagsReturned: 0, booksReturned: 0 }
     }
 
     const close = new Date(now)
     close.setHours(hour, minute, 0, 0)
     if (now.getTime() < close.getTime()) {
-      return { visitsEnded: 0, bagsReturned: 0, booksReturned: 0 }
-    }
-
-    let visitsEnded = 0
-    const actives = this.getAllActiveVisits()
-    for (const a of actives) {
-      this.endActiveVisit(a.id)
-      visitsEnded++
+      return { visitsEnded, bagsReturned: 0, booksReturned: 0 }
     }
 
     let bagsReturned = 0
