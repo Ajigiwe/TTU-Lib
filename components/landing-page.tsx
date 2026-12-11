@@ -145,86 +145,93 @@ export function LandingPage() {
 
           {/* Digital Card Visual Preview */}
           <div className="flex justify-center">
-            <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-              {/* Top Accent Bar */}
-              <div className="h-2 w-full bg-gradient-to-r from-blue-700 via-amber-400 to-blue-700" />
-
-              {/* Card Header */}
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-blue-50/80 via-white to-amber-50/70 px-5 py-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-                    <Image src={logoSrc} alt={libraryName} fill className="object-contain p-1" />
+            <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E6DEC8] bg-[#FCFBF7] shadow-xl">
+              {/* Warm Ivory Header Band */}
+              <div className="flex items-center justify-between gap-3 border-b border-[#E6DEC8] bg-[#F6F1E5] px-4 py-3 sm:px-5 sm:py-3.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="relative h-9 w-9 shrink-0">
+                    <Image src={logoSrc} alt={libraryName} fill className="object-contain" />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-blue-800">{libraryName}</p>
-                    <p className="truncate text-xs text-slate-500">Library Membership Card</p>
+                    <p className="truncate text-base font-bold font-serif text-[#0F2744] leading-tight">{libraryName}</p>
+                    <p className="truncate text-[11px] font-medium text-[#4A627D]">Library Membership Card</p>
                   </div>
                 </div>
-                <Badge variant="secondary" className="shrink-0 bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Active
-                </Badge>
+                <p className="hidden sm:block text-[11px] font-medium text-[#6B6254] shrink-0">
+                  Takoradi Technical University · Member Card
+                </p>
               </div>
 
               {/* Card Body */}
-              <div className="space-y-3.5 px-5 py-4 text-sm">
-                <div className="border-l-2 border-blue-600 pl-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Name</p>
-                  <p className="font-bold text-slate-900">Kwame Mensah</p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="border-l-2 border-amber-400 pl-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Card ID</p>
-                    <p className="font-bold text-slate-900">001-26</p>
-                    <p className="text-[11px] text-slate-400">BC/ICT/22/001</p>
+              <div className="flex flex-col sm:flex-row sm:items-stretch justify-between gap-4 p-4 sm:p-5 bg-[#FCFBF7]">
+                <div className="flex-1 flex flex-col justify-between min-w-0">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#7A6240]">Member</p>
+                    <p className="mt-0.5 text-lg sm:text-xl font-bold font-serif tracking-tight text-[#0F2744] uppercase">
+                      Anthony Maclean
+                    </p>
+                    <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-[#7A6240]">Programme</p>
+                    <p className="mt-0.5 text-xs font-medium text-[#1E293B] leading-snug">
+                      Bachelor of Technology in Information Technology · Year 3
+                    </p>
                   </div>
-                  <div className="border-l-2 border-blue-600 pl-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Valid Until</p>
-                    <p className="font-semibold text-slate-900">Dec 2029</p>
-                    <p className="text-[11px] text-slate-400">Offline Ready</p>
+
+                  <div className="mt-4 border-t border-[#EAE2D0] pt-3">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <p className="text-[9px] font-semibold uppercase tracking-wider text-[#7A6240]">Student ID</p>
+                        <p className="mt-0.5 text-xs font-bold font-mono text-[#0F2744]">007-26</p>
+                      </div>
+                      <div className="border-l border-[#EAE2D0] pl-2">
+                        <p className="text-[9px] font-semibold uppercase tracking-wider text-[#7A6240]">Index Number</p>
+                        <p className="mt-0.5 text-xs font-bold font-mono text-[#0F2744] truncate">BC/ITS/24/155</p>
+                      </div>
+                      <div className="border-l border-[#EAE2D0] pl-2">
+                        <p className="text-[9px] font-semibold uppercase tracking-wider text-[#7A6240]">Valid Until</p>
+                        <p className="mt-0.5 text-xs font-bold text-[#0F2744]">Dec 10, 2030</p>
+                      </div>
+                    </div>
+                    <p className="mt-3 text-[10px] text-[#6B6254]">
+                      Welcome to {libraryName} · Reading, Discovery &amp; Community
+                    </p>
                   </div>
                 </div>
 
-                <div className="border-l-2 border-blue-600 pl-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Programme</p>
-                  <p className="font-medium text-slate-800">BTech Information Technology · Year 3</p>
-                </div>
-
-                {/* QR & Barcode Preview */}
-                <div className="mt-2 flex items-center justify-between gap-4 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5">
+                {/* White QR & Barcode Panel */}
+                <div className="flex flex-row sm:flex-col items-center justify-around sm:justify-center gap-2.5 rounded-xl border border-[#E6DEC8] bg-white p-3 shadow-sm shrink-0 sm:w-[138px]">
+                  <div className="h-20 w-20 sm:h-24 sm:w-24 shrink-0">
                     <svg viewBox="0 0 36 36" className="h-full w-full text-slate-900" fill="currentColor" aria-hidden="true">
                       <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zM24 2h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zM14 2h4v2h-4V2zm6 0h2v4h-2V2zm-6 4h2v4h-2V6zm4 2h4v2h-4V8zM14 12h4v4h-4v-4zm6 0h2v2h-2v-2zm4 2h4v2h-4v-2zm6 0h4v4h-4v-4zM2 14h4v2H2v-2zm6 0h4v4H8v-4zm6 4h4v2h-4v-2zm6 0h4v4h-4v-4zm6 2h4v2h-4v-2zM14 22h2v4h-2v-4zm4 2h4v2h-4v-2zm6 0h2v4h-2v-4zm4 2h6v2h-6v-2zM14 28h4v6h-4v-6zm6 2h4v4h-4v-4zm6 0h2v4h-2v-4zm4 2h4v2h-4v-2z" />
                     </svg>
                   </div>
-                  <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2">
-                    <svg viewBox="0 0 120 28" className="h-7 w-full text-slate-900" fill="currentColor" aria-hidden="true">
-                      <rect x="2" y="0" width="3" height="28" />
-                      <rect x="7" y="0" width="1.5" height="28" />
-                      <rect x="11" y="0" width="4" height="28" />
-                      <rect x="18" y="0" width="2" height="28" />
-                      <rect x="22" y="0" width="1.5" height="28" />
-                      <rect x="26" y="0" width="3.5" height="28" />
-                      <rect x="32" y="0" width="1.5" height="28" />
-                      <rect x="36" y="0" width="2.5" height="28" />
-                      <rect x="41" y="0" width="4" height="28" />
-                      <rect x="47" y="0" width="1.5" height="28" />
-                      <rect x="51" y="0" width="3" height="28" />
-                      <rect x="57" y="0" width="2" height="28" />
-                      <rect x="61" y="0" width="3.5" height="28" />
-                      <rect x="67" y="0" width="1.5" height="28" />
-                      <rect x="71" y="0" width="2.5" height="28" />
-                      <rect x="76" y="0" width="4" height="28" />
-                      <rect x="83" y="0" width="1.5" height="28" />
-                      <rect x="87" y="0" width="3" height="28" />
-                      <rect x="93" y="0" width="2" height="28" />
-                      <rect x="97" y="0" width="1.5" height="28" />
-                      <rect x="101" y="0" width="4" height="28" />
-                      <rect x="108" y="0" width="2" height="28" />
-                      <rect x="112" y="0" width="1.5" height="28" />
-                      <rect x="116" y="0" width="2.5" height="28" />
+                  <div className="flex flex-col items-center justify-center w-28 sm:w-full">
+                    <svg viewBox="0 0 120 26" className="h-6 w-full text-slate-900" fill="currentColor" aria-hidden="true">
+                      <rect x="2" y="0" width="3" height="26" />
+                      <rect x="7" y="0" width="1.5" height="26" />
+                      <rect x="11" y="0" width="4" height="26" />
+                      <rect x="18" y="0" width="2" height="26" />
+                      <rect x="22" y="0" width="1.5" height="26" />
+                      <rect x="26" y="0" width="3.5" height="26" />
+                      <rect x="32" y="0" width="1.5" height="26" />
+                      <rect x="36" y="0" width="2.5" height="26" />
+                      <rect x="41" y="0" width="4" height="26" />
+                      <rect x="47" y="0" width="1.5" height="26" />
+                      <rect x="51" y="0" width="3" height="26" />
+                      <rect x="57" y="0" width="2" height="26" />
+                      <rect x="61" y="0" width="3.5" height="26" />
+                      <rect x="67" y="0" width="1.5" height="26" />
+                      <rect x="71" y="0" width="2.5" height="26" />
+                      <rect x="76" y="0" width="4" height="26" />
+                      <rect x="83" y="0" width="1.5" height="26" />
+                      <rect x="87" y="0" width="3" height="26" />
+                      <rect x="93" y="0" width="2" height="26" />
+                      <rect x="97" y="0" width="1.5" height="26" />
+                      <rect x="101" y="0" width="4" height="26" />
+                      <rect x="108" y="0" width="2" height="26" />
+                      <rect x="112" y="0" width="1.5" height="26" />
+                      <rect x="116" y="0" width="2.5" height="26" />
                     </svg>
-                    <span className="mt-1 text-[10px] font-mono tracking-widest text-slate-500">001-26</span>
+                    <span className="mt-1 text-[9px] font-mono tracking-widest text-slate-600">007-26</span>
                   </div>
                 </div>
               </div>
