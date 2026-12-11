@@ -51,7 +51,7 @@ export function BagTagDialog({ deposit, open, onOpenChange }: BagTagDialogProps)
           <div className="px-5 py-4 flex items-center gap-3 bg-gradient-to-r from-primary/5 to-yellow-50 border-b border-primary/10">
             <div className="relative h-11 w-11 flex items-center justify-center rounded-lg overflow-hidden ring-2 ring-primary/20 bg-white">
               <img
-                src={settings?.libraryLogo || "/icon.jpeg"}
+                src={settings?.libraryLogo || "/icon.png"}
                 alt="Library Logo"
                 className="h-full w-full object-cover"
               />

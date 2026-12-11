@@ -30,7 +30,7 @@ export function MemberCardView({ member, settings }: MemberCardViewProps) {
         <div className="relative h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-lg overflow-hidden ring-2 ring-primary/20 bg-white shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={settings?.libraryLogo || "/icon.jpeg"}
+            src={settings?.libraryLogo || "/icon.png"}
             alt="Library Logo"
             className="h-full w-full object-cover"
           />

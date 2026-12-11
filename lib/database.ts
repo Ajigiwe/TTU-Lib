@@ -715,7 +715,7 @@ class LocalDatabase {
     return {
       libraryName: "TTU Library",
       libraryAddress: "Takoradi Technical University, Main Campus, Effiakuma, Takoradi",
-      libraryLogo: "/icon.jpeg",
+      libraryLogo: "/icon.png",
       website: "https://ttu.edu.gh",
       email: "library@ttu.edu.gh",
       contactPhone: "",
@@ -779,6 +779,9 @@ class LocalDatabase {
           s.socials = { ...defaults.socials!, ...s.socials }
         }
       }
+      if (s && (!s.libraryLogo || s.libraryLogo === "/icon.jpeg")) {
+        s.libraryLogo = "/icon.png"
+      }
       // One-time migration: fix old defaults (My Library, old logo, new fields)
       const migrated = localStorage.getItem(this.getStorageKey("_migrated_v6"))
       if (!migrated && s) {
@@ -788,7 +791,7 @@ class LocalDatabase {
           changed = true
         }
         if (s.libraryLogo && s.libraryLogo.startsWith("data:")) {
-          s.libraryLogo = "/icon.jpeg"
+          s.libraryLogo = "/icon.png"
           changed = true
         }
         if (typeof s.autoCheckoutEnabled !== "boolean") {

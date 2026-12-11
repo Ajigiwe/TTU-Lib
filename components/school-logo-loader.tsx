@@ -14,7 +14,7 @@ export function SchoolLogoLoader({ label = "Loading..." }: SchoolLogoLoaderProps
         <div className="relative flex items-center justify-center">
           <div className="absolute h-20 w-20 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
           <Image
-            src="/icon.jpeg"
+            src="/icon.png"
             alt="TTU Library"
             width={56}
             height={56}

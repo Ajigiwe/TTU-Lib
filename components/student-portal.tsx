@@ -185,7 +185,7 @@ export function StudentPortal() {
       <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur safe-header-top">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Image src="/icon.jpeg" alt="TTU Library" width={32} height={32} className="h-8 w-8 rounded shrink-0" />
+            <Image src="/icon.png" alt="TTU Library" width={32} height={32} className="h-8 w-8 rounded shrink-0" />
             <div className="min-w-0">
               <h1 className="text-base font-bold truncate">TTU Library</h1>
               <p className="text-xs text-muted-foreground truncate">Welcome, {displayName}</p>

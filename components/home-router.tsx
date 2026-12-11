@@ -126,7 +126,7 @@ function DashboardContent() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <StaffNavDrawer />
-              <Image src="/icon.jpeg" alt="TTU Library" width={32} height={32} className="h-8 w-8 rounded shrink-0" />
+              <Image src="/icon.png" alt="TTU Library" width={32} height={32} className="h-8 w-8 rounded shrink-0" />
               <div className="min-w-0">
                 <h1 className="text-lg sm:text-2xl font-bold text-foreground truncate">TTU Library</h1>
                 <p className="hidden sm:block text-sm text-muted-foreground truncate">

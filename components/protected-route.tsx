@@ -90,7 +90,7 @@ export function ProtectedRoute({
           <Card className="w-full max-w-md">
             <CardHeader className="text-center">
               <div className="flex items-center justify-center gap-2 mb-2">
-                <Image src="/icon.jpeg" alt="TTU Library" width={32} height={32} className="h-8 w-8 rounded" />
+                <Image src="/icon.png" alt="TTU Library" width={32} height={32} className="h-8 w-8 rounded" />
                 <div>
                   <CardTitle className="text-2xl">TTU Library</CardTitle>
                   <CardDescription>Library Management System</CardDescription>
@@ -221,7 +221,7 @@ export function ProtectedRoute({
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="flex items-center justify-center gap-2 mb-2">
-              <Image src="/icon.jpeg" alt="TTU Library" width={32} height={32} className="h-8 w-8 rounded" />
+              <Image src="/icon.png" alt="TTU Library" width={32} height={32} className="h-8 w-8 rounded" />
               <div>
                 <CardTitle className="text-2xl">TTU Library</CardTitle>
                 <CardDescription>Library Management System</CardDescription>

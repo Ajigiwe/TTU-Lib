@@ -32,7 +32,7 @@ export function StaffPageHeader({
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <StaffNavDrawer />
             <div className="hidden md:flex items-center gap-3 shrink-0">
-              <Image src="/icon.jpeg" alt="TTU Library" width={32} height={32} className="h-8 w-8 rounded" />
+              <Image src="/icon.png" alt="TTU Library" width={32} height={32} className="h-8 w-8 rounded" />
               <div>
                 <p className="text-lg font-bold text-foreground leading-tight">TTU Library</p>
                 <p className="text-xs text-muted-foreground">Library Management System</p>

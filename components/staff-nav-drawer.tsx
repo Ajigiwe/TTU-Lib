@@ -58,7 +58,7 @@ export function StaffNavDrawer() {
       <SheetContent side="left" className="w-72 p-0 flex flex-col">
         <SheetHeader className="p-4 border-b text-left">
           <div className="flex items-center gap-2.5">
-            <Image src="/icon.jpeg" alt="TTU Library" width={28} height={28} className="h-7 w-7 rounded" />
+            <Image src="/icon.png" alt="TTU Library" width={28} height={28} className="h-7 w-7 rounded" />
             <div className="min-w-0">
               <SheetTitle className="text-base leading-tight">TTU Library</SheetTitle>
               <p className="text-xs text-muted-foreground truncate">

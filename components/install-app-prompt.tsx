@@ -131,7 +131,7 @@ export function InstallAppPrompt() {
         <Card className="shadow-lg border-primary/20 py-3">
           <CardContent className="px-3.5 flex items-center gap-3">
             <Image
-              src="/icon.jpeg"
+              src="/icon.png"
               alt="TTU Library"
               width={36}
               height={36}

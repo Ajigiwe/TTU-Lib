@@ -56,7 +56,7 @@ export function LandingPage() {
     void pullSettingsFromCloud().then(refreshSettings)
   }, [])
 
-  const logoSrc = settings.libraryLogo || "/icon.jpeg"
+  const logoSrc = settings.libraryLogo || "/icon.png"
   const libraryName = settings.libraryName || "TTU Library"
   const openingHours = (settings.openingHours || []).filter((h) => h.day.trim() || h.hours.trim())
   const rules = (settings.rulesAndRegulations || []).filter((r) => r.trim())
